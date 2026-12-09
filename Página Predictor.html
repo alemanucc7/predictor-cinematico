@@ -1,0 +1,1763 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predictor Cinemático - Métodos Numéricos (FIEE UNMSM)</title>
+    <style>
+        /* Estilo académico simple y funcional (sin librerías externas) */
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: #efefef;
+            color: #222;
+            margin: 0;
+            padding: 15px;
+            font-size: 14px;
+        }
+        .contenedor {
+            max-width: 960px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            border: 1px solid #cccccc;
+            padding: 20px;
+        }
+        .cabecera {
+            background-color: #7B0014; /* Guinda UNMSM */
+            color: #ffffff;
+            padding: 15px;
+            border-bottom: 4px solid #4a000c;
+            margin-bottom: 20px;
+        }
+        .cabecera h1 {
+            margin: 0 0 5px 0;
+            font-size: 20px;
+        }
+        .cabecera p {
+            margin: 2px 0;
+            font-size: 13px;
+            color: #f0d8dc;
+        }
+        .menu-pestanas {
+            margin-bottom: 15px;
+            border-bottom: 2px solid #7B0014;
+            padding-bottom: 6px;
+        }
+        .btn-pestana {
+            background-color: #e0e0e0;
+            color: #222;
+            border: 1px solid #bbb;
+            padding: 8px 14px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-right: 4px;
+            margin-bottom: 4px;
+        }
+        .btn-pestana.activa {
+            background-color: #7B0014;
+            color: #ffffff;
+            border-color: #7B0014;
+        }
+        .seccion {
+            display: none;
+        }
+        .seccion.visible {
+            display: block;
+        }
+        h2 {
+            font-size: 16px;
+            color: #7B0014;
+            border-bottom: 1px solid #ccc;
+            padding-bottom: 4px;
+            margin-top: 20px;
+        }
+        h3 {
+            font-size: 14px;
+            color: #333;
+            margin-top: 15px;
+            margin-bottom: 6px;
+        }
+        .caja-gris {
+            background-color: #f8f8f8;
+            border: 1px solid #dcdcdc;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+        .caja-resultado {
+            background-color: #f4faf4;
+            border: 1px solid #b5d6b5;
+            border-left: 4px solid #2e7d32;
+            padding: 12px;
+            margin-top: 12px;
+            overflow-x: auto;
+        }
+        .caja-aviso {
+            background-color: #fff8e6;
+            border: 1px solid #e6cc80;
+            border-left: 4px solid #cc8800;
+            padding: 10px;
+            margin-top: 10px;
+            font-size: 13px;
+        }
+        .fila-controles {
+            margin: 8px 0;
+        }
+        .fila-controles label {
+            margin-right: 12px;
+            display: inline-block;
+            margin-bottom: 5px;
+        }
+        input[type="number"], input[type="text"], select {
+            padding: 4px 6px;
+            border: 1px solid #999;
+            font-family: Consolas, monospace;
+            font-size: 13px;
+        }
+        input[type="number"] {
+            width: 75px;
+        }
+        button {
+            background-color: #333333;
+            color: #ffffff;
+            border: none;
+            padding: 7px 13px;
+            cursor: pointer;
+            font-size: 13px;
+            margin-right: 5px;
+            margin-top: 4px;
+        }
+        button:hover {
+            background-color: #555555;
+        }
+        button.btn-primario {
+            background-color: #7B0014;
+        }
+        button.btn-primario:hover {
+            background-color: #5c000f;
+        }
+        button.btn-secundario {
+            background-color: #666666;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+        th, td {
+            border: 1px solid #cccccc;
+            padding: 5px 8px;
+            text-align: center;
+        }
+        th {
+            background-color: #eaeaea;
+        }
+        .tabla-puntos {
+            width: auto;
+            min-width: 320px;
+        }
+        .formula {
+            font-family: Consolas, "Courier New", monospace;
+            background-color: #ffffff;
+            border: 1px solid #ddd;
+            padding: 6px 8px;
+            margin: 4px 0;
+            display: block;
+            overflow-x: auto;
+        }
+        .contenedor-canvas {
+            margin-top: 15px;
+            text-align: center;
+            border: 1px solid #bbb;
+            background-color: #fff;
+            padding: 10px;
+        }
+        canvas {
+            max-width: 100%;
+            height: auto;
+            border: 1px solid #ddd;
+        }
+        .leyenda {
+            margin-top: 8px;
+            font-size: 12px;
+            text-align: left;
+        }
+        .leyenda span {
+            display: inline-block;
+            margin-right: 15px;
+        }
+        .cuadro-color {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            vertical-align: middle;
+            margin-right: 4px;
+        }
+        .valor-vivo {
+            font-family: Consolas, monospace;
+            font-weight: bold;
+            color: #222;
+        }
+        .log-serial {
+            width: 100%;
+            height: 110px;
+            font-family: Consolas, monospace;
+            font-size: 12px;
+            box-sizing: border-box;
+            margin-top: 8px;
+        }
+        .pie {
+            margin-top: 25px;
+            padding-top: 10px;
+            border-top: 1px solid #ccc;
+            font-size: 12px;
+            color: #666;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="contenedor">
+    <div class="cabecera">
+        <h1>Predictor Cinemático en Tiempo Real - Módulo Web (v2.1)</h1>
+        <p>UNMSM - Facultad de Ingeniería Electrónica y Eléctrica (FIEE) | Curso: Métodos Numéricos</p>
+        <p>Interpolación de Newton, Splines Cúbicos Naturales, Cálculo de Raíces y Lectura de Sensor ESP32</p>
+        <p style="margin-top: 8px;"><b>Profesor:</b> Josué Miranda</p>
+        <p><b>Integrantes:</b> Camacho Cuadrao, Alejandro Manuel | Carbajal Carhuas, David | Prada Lévano, Alexander Favio | Tomairo Suarez, Dennis Santiago</p>
+    </div>
+
+    <!-- Navegación simple por pestañas -->
+    <div class="menu-pestanas">
+        <button class="btn-pestana activa" onclick="cambiarPestana('tab-interpolacion', this)">1. Interpolación y Splines</button>
+        <button class="btn-pestana" onclick="cambiarPestana('tab-raices', this)">2. Polinomios y Raíces</button>
+        <button class="btn-pestana" onclick="cambiarPestana('tab-sensor', this)">3. Sensor en Vivo (ESP32)</button>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- PESTAÑA 1: INTERPOLACIÓN, SPLINES Y EXTRAPOLACIÓN         -->
+    <!-- ========================================================= -->
+    <div id="tab-interpolacion" class="seccion visible">
+        <h2>Ingreso de Puntos Cinemáticos (t, x)</h2>
+
+        <div class="caja-gris">
+            <b>Cargar desde archivo (.csv o .txt):</b>
+            <input type="file" id="archivo_puntos" accept=".csv,.txt" onchange="leerArchivoPuntos(event)">
+            <br>
+            <small>Formato aceptado: dos columnas numéricas por línea separadas por coma, punto y coma o espacio (ej. <code>0.0, 2.5</code>). Las cabeceras de texto se ignoran automáticamente.</small>
+        </div>
+
+        <div class="caja-gris">
+            <b>Ingreso o edición manual de datos (mínimo 2 puntos, recomendado 3 o más):</b>
+            <table class="tabla-puntos" id="tabla_entrada_puntos">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Tiempo t (s)</th>
+                        <th>Posición x (cm)</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+                <tbody id="cuerpo_tabla_puntos">
+                    <!-- Se llena por defecto al cargar la página -->
+                </tbody>
+            </table>
+            <button onclick="agregarFilaPunto('', '')">+ Agregar punto</button>
+            <button class="btn-secundario" onclick="cargarEjemplo3Puntos()">Cargar 3 puntos de prueba</button>
+            <button class="btn-secundario" onclick="cargarEjemplo5Puntos()">Cargar 5 puntos (comparar Spline vs Newton)</button>
+            <button class="btn-secundario" onclick="limpiarPuntos()">Limpiar tabla</button>
+        </div>
+
+        <div class="caja-gris">
+            <b>Parámetros del Predictor Cinemático (opcional para proyectar posición futura y ángulo del servo):</b>
+            <div class="fila-controles">
+                <label>Horizonte &Delta;t (s): <input type="number" id="delta_t" value="0.2" step="0.05"></label>
+                <label>X_offset servo (cm): <input type="number" id="x_offset" value="15" step="1"></label>
+                <label>X_servo en riel (cm): <input type="number" id="x_servo" value="25" step="1"></label>
+                <label>Evaluar en t = <input type="number" id="t_eval" value="1.5" step="0.1"></label>
+            </div>
+            <button class="btn-primario" onclick="procesarInterpolacion()">Calcular Interpolación, Splines y Graficar</button>
+        </div>
+
+        <div class="contenedor-canvas">
+            <canvas id="canvas_interp" width="860" height="360"></canvas>
+            <div class="leyenda">
+                <label><input type="checkbox" id="ver_newton" checked onchange="redibujarGraficaInterp()"> <span class="cuadro-color" style="background:#1565c0;"></span>Polinomio de Newton</label>
+                <label><input type="checkbox" id="ver_spline" checked onchange="redibujarGraficaInterp()"> <span class="cuadro-color" style="background:#2e7d32;"></span>Splines Cúbicos</label>
+                <label><input type="checkbox" id="ver_puntos" checked onchange="redibujarGraficaInterp()"> <span class="cuadro-color" style="background:#111111;"></span>Puntos medidos (t, x)</label>
+                <label><input type="checkbox" id="ver_pred" checked onchange="redibujarGraficaInterp()"> <span class="cuadro-color" style="background:#e65100;"></span>Predicción x(t+&Delta;t)</label>
+                <label><input type="checkbox" id="ver_raices_interp" checked onchange="redibujarGraficaInterp()"> <span class="cuadro-color" style="background:#c62828;"></span>Raíces (x = 0)</label>
+            </div>
+        </div>
+
+        <div id="salida_interpolacion"></div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- PESTAÑA 2: POLINOMIOS Y CÁLCULO DE RAÍCES                 -->
+    <!-- ========================================================= -->
+    <div id="tab-raices" class="seccion">
+        <h2>Cálculo de Raíces de Ecuaciones y Polinomios</h2>
+
+        <div class="caja-gris">
+            <b>1. Seleccione la fuente de la función f(t) = 0:</b>
+            <div class="fila-controles">
+                <label><input type="radio" name="modo_raiz" value="ecuacion" checked onchange="actualizarModoRaiz()"> Escribir ecuación o polinomio</label>
+                <label><input type="radio" name="modo_raiz" value="coeficientes" onchange="actualizarModoRaiz()"> Ingresar coeficientes</label>
+                <label><input type="radio" name="modo_raiz" value="interpolado" onchange="actualizarModoRaiz()"> Usar Polinomio de Newton (Pestaña 1)</label>
+            </div>
+
+            <!-- Submodo A: Ecuación escrita -->
+            <div id="bloque_ecuacion" class="fila-controles">
+                <label>f(t) = <input type="text" id="input_ecuacion" value="t^3 - 2*t^2 - 5*t + 6" style="width:280px;"></label>
+                <br><small>Puede usar <code>t</code> o <code>x</code>, potencias con <code>^</code>, y funciones como <code>sin(t)</code>, <code>cos(t)</code>, <code>exp(t)</code>, <code>sqrt(t)</code>.</small>
+            </div>
+
+            <!-- Submodo B: Coeficientes -->
+            <div id="bloque_coeficientes" class="fila-controles" style="display:none;">
+                <label>Coeficientes (de mayor a menor grado, separados por coma):
+                    <input type="text" id="input_coeficientes" value="1, -5, 6" style="width:240px;">
+                </label>
+                <br><small>Ejemplo: <code>1, -5, 6</code> representa <code>1·t² - 5·t + 6 = 0</code>. Para <code>2t³ - 4t - 1</code> escriba <code>2, 0, -4, -1</code>.</small>
+            </div>
+
+            <!-- Submodo C: Polinomio interpolado -->
+            <div id="bloque_interpolado" class="fila-controles" style="display:none;">
+                <label>Posición objetivo X_meta (cm): <input type="number" id="x_meta_raiz" value="10" step="0.5"></label>
+                <br><small>Resuelve <code>P(t) - X_meta = 0</code> usando el último polinomio de Newton calculado en la Pestaña 1 (predice en qué tiempo el móvil alcanza esa posición).</small>
+            </div>
+
+            <div class="fila-controles" style="margin-top:10px; padding-top:8px; border-top:1px dashed #ccc;">
+                <b>O cargar polinomio / ecuación desde archivo (.txt o .csv):</b>
+                <input type="file" id="archivo_polinomio" accept=".csv,.txt" onchange="leerArchivoPolinomio(event)">
+                <br><small>El archivo puede contener una línea con coeficientes (ej. <code>1, -3, 2</code>) o una ecuación (ej. <code>t^3 - 4*t + 1</code>).</small>
+            </div>
+        </div>
+
+        <div class="caja-gris">
+            <b>2. Método numérico y parámetros de búsqueda:</b>
+            <div class="fila-controles">
+                <label>Método:
+                    <select id="metodo_raiz" onchange="actualizarCamposMetodo()">
+                        <option value="newton">Newton-Raphson</option>
+                        <option value="biseccion">Bisección</option>
+                    </select>
+                </label>
+                <span id="param_newton">
+                    <label>Valor inicial t₀: <input type="number" id="raiz_t0" value="2.5" step="0.1"></label>
+                </span>
+                <span id="param_biseccion" style="display:none;">
+                    <label>Intervalo a: <input type="number" id="raiz_a" value="0" step="0.5"></label>
+                    <label>Intervalo b: <input type="number" id="raiz_b" value="2.5" step="0.5"></label>
+                </span>
+                <label>Tolerancia (&epsilon;): <input type="number" id="raiz_tol" value="0.0001" step="0.0001"></label>
+                <label>Máx. iteraciones: <input type="number" id="raiz_max_iter" value="30" step="1"></label>
+            </div>
+            <div class="fila-controles">
+                <label>Rango de gráfica y barrido de raíces: desde <input type="number" id="rango_min" value="-5" step="1"> hasta <input type="number" id="rango_max" value="5" step="1"></label>
+            </div>
+            <button class="btn-primario" onclick="procesarRaices()">Calcular Raíces y Graficar</button>
+        </div>
+
+        <div class="contenedor-canvas">
+            <canvas id="canvas_raices" width="860" height="360"></canvas>
+            <div class="leyenda">
+                <span><span class="cuadro-color" style="background:#1565c0;"></span>Función f(t)</span>
+                <span><span class="cuadro-color" style="background:#c62828;"></span>Raíces encontradas (f(t) = 0)</span>
+                <span><span class="cuadro-color" style="background:#666666;"></span>Eje horizontal y = 0</span>
+            </div>
+        </div>
+
+        <div id="salida_raices"></div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- PESTAÑA 3: LECTURA DEL SENSOR ESP32 EN VIVO (WEB SERIAL)  -->
+    <!-- ========================================================= -->
+    <div id="tab-sensor" class="seccion">
+        <h2>Lectura en Tiempo Real del Sensor (ESP32 + HC-SR04 vía USB)</h2>
+
+        <div class="caja-aviso">
+            <b>Requisito para conexión USB real:</b> Use Google Chrome o Microsoft Edge abriendo esta página desde <b>GitHub Pages (https://...)</b> o <code>localhost</code>. El código del ESP32 debe imprimir por Serial <code>tiempo,distancia</code> (ej. <code>0.12,18.4</code>) o solo <code>distancia</code> en cada línea.
+        </div>
+
+        <div class="caja-gris" style="margin-top:10px;">
+            <div class="fila-controles">
+                <label>Velocidad (Baudios):
+                    <select id="baud_rate">
+                        <option value="115200" selected>115200</option>
+                        <option value="9600">9600</option>
+                    </select>
+                </label>
+                <button class="btn-primario" id="btn_conectar_serial" onclick="conectarESP32()">Conectar ESP32 (USB)</button>
+                <button class="btn-secundario" id="btn_desconectar_serial" onclick="desconectarESP32()" disabled>Desconectar</button>
+                <button onclick="alternarSimulacionSensor()" id="btn_simular">Simular sensor (prueba sin ESP32)</button>
+            </div>
+            <div class="fila-controles">
+                <label>Últimas muestras para enviar a Interpolación (cola FIFO):
+                    <input type="number" id="fifo_n" value="5" min="3" max="20">
+                </label>
+                <button onclick="enviarSensorAInterpolacion()">Enviar últimos puntos a Pestaña 1</button>
+                <button class="btn-secundario" onclick="descargarCSVSensor()">Descargar datos (.csv)</button>
+                <button class="btn-secundario" onclick="limpiarDatosSensor()">Reiniciar captura</button>
+            </div>
+            <p id="estado_serial" style="margin:6px 0 0 0; font-weight:bold;">Estado: Desconectado</p>
+        </div>
+
+        <!-- Gráfica 1: Posición x(t) -->
+        <div class="contenedor-canvas">
+            <canvas id="canvas_sensor" width="860" height="290"></canvas>
+            <div class="leyenda">
+                <span><span class="cuadro-color" style="background:#7B0014;"></span>Posición medida x(t) del sensor en tiempo real</span>
+                <span class="valor-vivo" id="val_pos_vivo">Actual: -- cm</span>
+            </div>
+        </div>
+
+        <!-- Gráfica 2: Velocidad instantánea v(t) = P2'(t) -->
+        <div class="contenedor-canvas">
+            <canvas id="canvas_sensor_vel" width="860" height="250"></canvas>
+            <div class="leyenda">
+                <span><span class="cuadro-color" style="background:#1565c0;"></span>Velocidad instantánea v(t) = P₂'(t) (derivada analítica del polinomio de Newton de grado 2)</span>
+                <span class="valor-vivo" id="val_vel_vivo">Actual: -- cm/s</span>
+            </div>
+        </div>
+
+        <!-- Gráfica 3: Aceleración instantánea a(t) = P2''(t) -->
+        <div class="contenedor-canvas">
+            <canvas id="canvas_sensor_acc" width="860" height="250"></canvas>
+            <div class="leyenda">
+                <span><span class="cuadro-color" style="background:#2e7d32;"></span>Aceleración instantánea a(t) = P₂''(t) (segunda derivada del polinomio de Newton de grado 2)</span>
+                <span class="valor-vivo" id="val_acc_vivo">Actual: -- cm/s²</span>
+            </div>
+        </div>
+
+        <h3>Registro recibido (Monitor Serial):</h3>
+        <textarea id="log_serial" class="log-serial" readonly placeholder="Aquí aparecerán las lecturas t, x, v, a calculadas en tiempo real..."></textarea>
+    </div>
+
+    <div class="pie">
+        Proyecto Predictor Cinemático en Tiempo Real | FIEE - UNMSM | JavaScript nativo sin dependencias externas
+    </div>
+</div>
+
+<script>
+    // =========================================================================
+    // VARIABLES GLOBALES DE ESTADO
+    // =========================================================================
+    var datosInterp = {
+        calculado: false,
+        t: [],
+        x: [],
+        newtonCoefs: [],     // Coeficientes b_k de Newton (diferencias divididas)
+        stdCoefs: [],        // Polinomio expandido: c_0 + c_1*t + c_2*t^2 + ...
+        splines: [],         // Arreglo de tramos {t0, t1, a, b, c, d}
+        raicesNewton: [],    // Raíces reales de P(t) = 0 dentro del rango
+        prediccion: null     // {t_pred, x_pred, v, acc, theta}
+    };
+
+    // Variables para Web Serial / Simulación de sensor
+    var puertoSerial = null;
+    var lectorSerial = null;
+    var leyendoSerial = false;
+    var datosSensor = []; // Arreglo de {t, x, v, a}
+    var tiempoInicioSensor = 0;
+    var intervaloSimulacion = null;
+
+    // =========================================================================
+    // CONTROL DE INTERFAZ Y PESTAÑAS
+    // =========================================================================
+    function cambiarPestana(idSeccion, boton) {
+        var secciones = document.getElementsByClassName('seccion');
+        for (var i = 0; i < secciones.length; i++) {
+            secciones[i].classList.remove('visible');
+        }
+        var botones = document.getElementsByClassName('btn-pestana');
+        for (var j = 0; j < botones.length; j++) {
+            botones[j].classList.remove('activa');
+        }
+        document.getElementById(idSeccion).classList.add('visible');
+        boton.classList.add('activa');
+    }
+
+    function actualizarModoRaiz() {
+        var radios = document.getElementsByName('modo_raiz');
+        var modo = 'ecuacion';
+        for (var i = 0; i < radios.length; i++) {
+            if (radios[i].checked) modo = radios[i].value;
+        }
+        document.getElementById('bloque_ecuacion').style.display = (modo === 'ecuacion') ? 'block' : 'none';
+        document.getElementById('bloque_coeficientes').style.display = (modo === 'coeficientes') ? 'block' : 'none';
+        document.getElementById('bloque_interpolado').style.display = (modo === 'interpolado') ? 'block' : 'none';
+    }
+
+    function actualizarCamposMetodo() {
+        var metodo = document.getElementById('metodo_raiz').value;
+        document.getElementById('param_newton').style.display = (metodo === 'newton') ? 'inline' : 'none';
+        document.getElementById('param_biseccion').style.display = (metodo === 'biseccion') ? 'inline' : 'none';
+    }
+
+    // =========================================================================
+    // GESTIÓN DE TABLA DE PUNTOS Y LECTURA DE ARCHIVOS CSV / TXT
+    // =========================================================================
+    function agregarFilaPunto(valT, valX) {
+        var tbody = document.getElementById('cuerpo_tabla_puntos');
+        var fila = document.createElement('tr');
+        var num = tbody.rows.length + 1;
+
+        fila.innerHTML =
+            '<td>' + num + '</td>' +
+            '<td><input type="number" step="any" class="in-t" value="' + valT + '"></td>' +
+            '<td><input type="number" step="any" class="in-x" value="' + valX + '"></td>' +
+            '<td><button class="btn-secundario" onclick="eliminarFilaPunto(this)">Quitar</button></td>';
+
+        tbody.appendChild(fila);
+        renumerarFilasPuntos();
+    }
+
+    function eliminarFilaPunto(boton) {
+        var fila = boton.parentNode.parentNode;
+        fila.parentNode.removeChild(fila);
+        renumerarFilasPuntos();
+    }
+
+    function renumerarFilasPuntos() {
+        var tbody = document.getElementById('cuerpo_tabla_puntos');
+        for (var i = 0; i < tbody.rows.length; i++) {
+            tbody.rows[i].cells[0].innerHTML = i;
+        }
+    }
+
+    function limpiarPuntos() {
+        document.getElementById('cuerpo_tabla_puntos').innerHTML = '';
+        agregarFilaPunto('', '');
+        agregarFilaPunto('', '');
+        agregarFilaPunto('', '');
+    }
+
+    function cargarEjemplo3Puntos() {
+        document.getElementById('cuerpo_tabla_puntos').innerHTML = '';
+        agregarFilaPunto(0, 2);
+        agregarFilaPunto(1, 5);
+        agregarFilaPunto(2, 12);
+    }
+
+    function cargarEjemplo5Puntos() {
+        document.getElementById('cuerpo_tabla_puntos').innerHTML = '';
+        agregarFilaPunto(0.0, 2.0);
+        agregarFilaPunto(0.5, 4.1);
+        agregarFilaPunto(1.0, 7.8);
+        agregarFilaPunto(1.5, 10.2);
+        agregarFilaPunto(2.0, 11.5);
+    }
+
+    // Lectura de archivos .csv y .txt con FileReader para PUNTOS
+    function leerArchivoPuntos(evento) {
+        var archivo = evento.target.files[0];
+        if (!archivo) return;
+
+        var lector = new FileReader();
+        lector.onload = function(e) {
+            var contenido = e.target.result;
+            var lineas = contenido.split(/\r?\n/);
+            var puntosLeidos = [];
+
+            for (var i = 0; i < lineas.length; i++) {
+                var linea = lineas[i].trim();
+                if (linea === '') continue;
+
+                // Separar por coma, punto y coma, tabulación o espacios
+                var partes = linea.split(/[,;\t\s]+/);
+                if (partes.length >= 2) {
+                    var tVal = parseFloat(partes[0]);
+                    var xVal = parseFloat(partes[1]);
+                    if (!isNaN(tVal) && !isNaN(xVal)) {
+                        puntosLeidos.push({ t: tVal, x: xVal });
+                    }
+                }
+            }
+
+            if (puntosLeidos.length < 2) {
+                alert("No se encontraron al menos 2 pares numéricos válidos (t, x) en el archivo.");
+                return;
+            }
+
+            document.getElementById('cuerpo_tabla_puntos').innerHTML = '';
+            for (var j = 0; j < puntosLeidos.length; j++) {
+                agregarFilaPunto(puntosLeidos[j].t, puntosLeidos[j].x);
+            }
+            alert("Se cargaron " + puntosLeidos.length + " puntos desde '" + archivo.name + "'.");
+            procesarInterpolacion();
+        };
+        lector.readAsText(archivo);
+    }
+
+    // Lectura de archivos .csv y .txt para POLINOMIO o ECUACIÓN
+    function leerArchivoPolinomio(evento) {
+        var archivo = evento.target.files[0];
+        if (!archivo) return;
+
+        var lector = new FileReader();
+        lector.onload = function(e) {
+            var lineas = e.target.result.split(/\r?\n/);
+            var textoValido = '';
+
+            // Buscar la primera línea que no esté vacía ni sea comentario (#)
+            for (var i = 0; i < lineas.length; i++) {
+                var l = lineas[i].trim();
+                if (l !== '' && l.charAt(0) !== '#') {
+                    textoValido = l;
+                    break;
+                }
+            }
+
+            if (textoValido === '') {
+                alert("El archivo está vacío.");
+                return;
+            }
+
+            // Detectar si contiene variables (t o x) -> Ecuación; si solo números -> Coeficientes
+            var radios = document.getElementsByName('modo_raiz');
+            if (/[a-zA-Z]/.test(textoValido)) {
+                radios[0].checked = true; // modo ecuacion
+                document.getElementById('input_ecuacion').value = textoValido;
+            } else {
+                // Reemplazar punto y coma o espacios por comas para normalizar coeficientes
+                var coefsTexto = textoValido.replace(/[;\t\s]+/g, ', ').replace(/,+/g, ',');
+                radios[1].checked = true; // modo coeficientes
+                document.getElementById('input_coeficientes').value = coefsTexto;
+            }
+            actualizarModoRaiz();
+            alert("Archivo cargado en el módulo de raíces: " + textoValido);
+        };
+        lector.readAsText(archivo);
+    }
+
+    // =========================================================================
+    // MÉTODOS NUMÉRICOS: INTERPOLACIÓN DE NEWTON (N PUNTOS)
+    // =========================================================================
+    function calcularTablaNewton(t, x) {
+        var n = t.length;
+        // Matriz n x n para almacenar diferencias divididas
+        var tabla = [];
+        for (var i = 0; i < n; i++) {
+            tabla[i] = [];
+            tabla[i][0] = x[i];
+        }
+
+        // Llenado columna por columna
+        for (var j = 1; j < n; j++) {
+            for (var k = 0; k < n - j; k++) {
+                tabla[k][j] = (tabla[k + 1][j - 1] - tabla[k][j - 1]) / (t[k + j] - t[k]);
+            }
+        }
+
+        // Los coeficientes de Newton están en la primera fila: tabla[0][j]
+        var coefs = [];
+        for (var m = 0; m < n; m++) {
+            coefs.push(tabla[0][m]);
+        }
+
+        return { tabla: tabla, coefs: coefs };
+    }
+
+    // Evaluar polinomio de Newton usando forma anidada
+    function evaluarNewton(val, t, b) {
+        var n = b.length;
+        var res = b[n - 1];
+        for (var i = n - 2; i >= 0; i--) {
+            res = res * (val - t[i]) + b[i];
+        }
+        return res;
+    }
+
+    // Expandir polinomio de Newton a forma estándar: c[0] + c[1]*t + c[2]*t^2 + ...
+    function expandirPolinomioNewton(t, b) {
+        var n = b.length;
+        var std = [];
+        for (var i = 0; i < n; i++) std[i] = 0;
+
+        // base representa el producto acumulado (t - t_0)(t - t_1)...
+        var base = [1];
+        for (var k = 0; k < n; k++) {
+            for (var m = 0; m < base.length; m++) {
+                std[m] += b[k] * base[m];
+            }
+            if (k < n - 1) {
+                var nuevaBase = [];
+                for (var p = 0; p <= base.length; p++) nuevaBase[p] = 0;
+                for (var q = 0; q < base.length; q++) {
+                    nuevaBase[q] += base[q] * (-t[k]);
+                    nuevaBase[q + 1] += base[q];
+                }
+                base = nuevaBase;
+            }
+        }
+        return std;
+    }
+
+    // Evaluar polinomio estándar c[0] + c[1]*t + c[2]*t^2 + ...
+    function evaluarPolinomioStd(val, c) {
+        var suma = 0;
+        var pot = 1;
+        for (var i = 0; i < c.length; i++) {
+            suma += c[i] * pot;
+            pot *= val;
+        }
+        return suma;
+    }
+
+    // Derivar polinomio estándar (orden 1 -> velocidad, orden 2 -> aceleración)
+    function derivarPolinomioStd(c) {
+        if (c.length <= 1) return [0];
+        var d = [];
+        for (var i = 1; i < c.length; i++) {
+            d.push(c[i] * i);
+        }
+        return d;
+    }
+
+    // Formatear polinomio estándar como texto legible
+    function textoPolinomioStd(c) {
+        var partes = [];
+        for (var i = c.length - 1; i >= 0; i--) {
+            var coef = c[i];
+            if (Math.abs(coef) < 1e-9) continue;
+
+            var signo = (coef >= 0) ? (partes.length > 0 ? ' + ' : '') : (partes.length > 0 ? ' - ' : '-');
+            var absVal = Math.abs(coef).toFixed(4);
+
+            if (i === 0) {
+                partes.push(signo + absVal);
+            } else if (i === 1) {
+                partes.push(signo + absVal + '·t');
+            } else {
+                partes.push(signo + absVal + '·t^' + i);
+            }
+        }
+        return partes.length > 0 ? partes.join('') : '0';
+    }
+
+    // =========================================================================
+    // MÉTODOS NUMÉRICOS: SPLINES CÚBICOS NATURALES (ALGORITMO DE THOMAS)
+    // =========================================================================
+    function calcularSplinesNaturales(t, x) {
+        var n = t.length;
+        var tramos = [];
+
+        // Caso mínimo de 2 puntos: recta simple
+        if (n === 2) {
+            var pendiente = (x[1] - x[0]) / (t[1] - t[0]);
+            tramos.push({ t0: t[0], t1: t[1], a: x[0], b: pendiente, c: 0, d: 0 });
+            return tramos;
+        }
+
+        // Paso 1: Diferencias de paso h_i
+        var h = [];
+        for (var i = 0; i < n - 1; i++) {
+            h[i] = t[i + 1] - t[i];
+        }
+
+        // Paso 2: Vector independiente alpha
+        var alpha = [];
+        alpha[0] = 0;
+        for (var j = 1; j < n - 1; j++) {
+            alpha[j] = (3 / h[j]) * (x[j + 1] - x[j]) - (3 / h[j - 1]) * (x[j] - x[j - 1]);
+        }
+
+        // Paso 3: Resolución de sistema tridiagonal (Algoritmo de Thomas)
+        // Condiciones de frontera naturales: c_0 = 0, c_{n-1} = 0
+        var l = [], mu = [], z = [];
+        l[0] = 1; mu[0] = 0; z[0] = 0;
+
+        for (var k = 1; k < n - 1; k++) {
+            l[k] = 2 * (t[k + 1] - t[k - 1]) - h[k - 1] * mu[k - 1];
+            mu[k] = h[k] / l[k];
+            z[k] = (alpha[k] - h[k - 1] * z[k - 1]) / l[k];
+        }
+
+        var c = [], b = [], d = [];
+        l[n - 1] = 1;
+        z[n - 1] = 0;
+        c[n - 1] = 0;
+
+        // Sustitución hacia atrás
+        for (var m = n - 2; m >= 0; m--) {
+            c[m] = z[m] - mu[m] * c[m + 1];
+            b[m] = (x[m + 1] - x[m]) / h[m] - (h[m] * (c[m + 1] + 2 * c[m])) / 3;
+            d[m] = (c[m + 1] - c[m]) / (3 * h[m]);
+        }
+
+        for (var s = 0; s < n - 1; s++) {
+            tramos.push({
+                t0: t[s],
+                t1: t[s + 1],
+                a: x[s],
+                b: b[s],
+                c: c[s],
+                d: d[s]
+            });
+        }
+        return tramos;
+    }
+
+    function evaluarSpline(val, tramos) {
+        // Encontrar el tramo correspondiente
+        var idx = tramos.length - 1;
+        for (var i = 0; i < tramos.length; i++) {
+            if (val <= tramos[i].t1) {
+                idx = i;
+                break;
+            }
+        }
+        var s = tramos[idx];
+        var dt = val - s.t0;
+        return s.a + s.b * dt + s.c * dt * dt + s.d * dt * dt * dt;
+    }
+
+    // =========================================================================
+    // PROCESO PRINCIPAL DE PESTAÑA 1 (INTERPOLACIÓN + SPLINES + PREDICCIÓN)
+    // =========================================================================
+    function procesarInterpolacion() {
+        var inputsT = document.getElementsByClassName('in-t');
+        var inputsX = document.getElementsByClassName('in-x');
+        var pares = [];
+
+        for (var i = 0; i < inputsT.length; i++) {
+            var valT = parseFloat(inputsT[i].value);
+            var valX = parseFloat(inputsX[i].value);
+            if (!isNaN(valT) && !isNaN(valX)) {
+                pares.push({ t: valT, x: valX });
+            }
+        }
+
+        if (pares.length < 2) {
+            alert("Ingrese al menos 2 puntos numéricos válidos (t, x).");
+            return;
+        }
+
+        // Ordenar por tiempo t ascendente (necesario para splines)
+        pares.sort(function(p1, p2) { return p1.t - p2.t; });
+
+        var t = [], x = [];
+        for (var j = 0; j < pares.length; j++) {
+            if (j > 0 && Math.abs(pares[j].t - pares[j - 1].t) < 1e-9) {
+                alert("Error: Existen dos puntos con el mismo valor de tiempo t = " + pares[j].t + ". Los valores de t deben ser distintos.");
+                return;
+            }
+            t.push(pares[j].t);
+            x.push(pares[j].x);
+        }
+
+        // 1. Newton y expansión estándar
+        var resNewton = calcularTablaNewton(t, x);
+        var stdCoefs = expandirPolinomioNewton(t, resNewton.coefs);
+        var velCoefs = derivarPolinomioStd(stdCoefs);
+        var accCoefs = derivarPolinomioStd(velCoefs);
+
+        // 2. Splines cúbicos naturales
+        var splines = calcularSplinesNaturales(t, x);
+
+        // 3. Predicción cinemática en el último punto t_n usando Serie de Taylor
+        var dtPred = parseFloat(document.getElementById('delta_t').value) || 0.2;
+        var xOffset = parseFloat(document.getElementById('x_offset').value) || 15;
+        var xServo = parseFloat(document.getElementById('x_servo').value) || 25;
+        var tEval = parseFloat(document.getElementById('t_eval').value);
+
+        var tUltimo = t[t.length - 1];
+        var xUltimo = x[x.length - 1];
+        var vUltimo = evaluarPolinomioStd(tUltimo, velCoefs);
+        var aUltimo = evaluarPolinomioStd(tUltimo, accCoefs);
+
+        // Taylor de orden 2: x(t + dt) = x(t) + v(t)*dt + 0.5*a(t)*dt^2
+        var tPred = tUltimo + dtPred;
+        var xPred = xUltimo + vUltimo * dtPred + 0.5 * aUltimo * dtPred * dtPred;
+
+        // Cinemática inversa del servomotor: theta = atan2(X_offset, x_pred - x_servo)
+        var thetaRad = Math.atan2(xOffset, xPred - xServo);
+        var thetaDeg = thetaRad * (180 / Math.PI);
+
+        // 4. Buscar raíces reales de P(t) = 0 cerca del rango de los datos
+        var margen = (t[t.length - 1] - t[0]) * 0.5;
+        if (margen < 1) margen = 1;
+        var fNewton = function(val) { return evaluarPolinomioStd(val, stdCoefs); };
+        var raices = buscarTodasLasRaices(fNewton, t[0] - margen, t[t.length - 1] + margen);
+
+        // Guardar estado global
+        datosInterp.calculado = true;
+        datosInterp.t = t;
+        datosInterp.x = x;
+        datosInterp.newtonCoefs = resNewton.coefs;
+        datosInterp.stdCoefs = stdCoefs;
+        datosInterp.splines = splines;
+        datosInterp.raicesNewton = raices;
+        datosInterp.prediccion = {
+            t_ult: tUltimo, t_pred: tPred, x_pred: xPred,
+            v: vUltimo, acc: aUltimo, theta: thetaDeg
+        };
+
+        // Construir HTML de salida
+        var html = '<div class="caja-resultado">';
+
+        // A. Tabla de Diferencias Divididas
+        html += '<h3>A. Tabla de Diferencias Divididas de Newton (' + t.length + ' puntos)</h3>';
+        html += '<table><thead><tr><th>i</th><th>t_i</th><th>x_i = f[t_i]</th>';
+        for (var col = 1; col < t.length; col++) {
+            html += '<th>Dif. Orden ' + col + '</th>';
+        }
+        html += '</tr></thead><tbody>';
+        for (var fila = 0; fila < t.length; fila++) {
+            html += '<tr><td>' + fila + '</td><td>' + t[fila].toFixed(4) + '</td>';
+            for (var cIdx = 0; cIdx < t.length; cIdx++) {
+                if (cIdx < t.length - fila) {
+                    html += '<td>' + resNewton.tabla[fila][cIdx].toFixed(4) + '</td>';
+                } else {
+                    html += '<td>-</td>';
+                }
+            }
+            html += '</tr>';
+        }
+        html += '</tbody></table>';
+
+        // B. Polinomio y Derivadas
+        html += '<h3>B. Polinomio Interpolador P(t) y Derivación Analítica</h3>';
+        html += '<div class="formula"><b>Posición P(t) =</b> ' + textoPolinomioStd(stdCoefs) + '</div>';
+        html += '<div class="formula"><b>Velocidad v(t) = P\'(t) =</b> ' + textoPolinomioStd(velCoefs) + '</div>';
+        html += '<div class="formula"><b>Aceleración a(t) = P\'\'(t) =</b> ' + textoPolinomioStd(accCoefs) + '</div>';
+
+        if (!isNaN(tEval)) {
+            var yEvalN = evaluarNewton(tEval, t, resNewton.coefs);
+            var yEvalS = evaluarSpline(tEval, splines);
+            html += '<p><b>Evaluación en t = ' + tEval + ' s:</b> Newton = <b>' + yEvalN.toFixed(4) + ' cm</b> | Spline Cúbico = <b>' + yEvalS.toFixed(4) + ' cm</b></p>';
+        }
+
+        // C. Splines Cúbicos
+        html += '<h3>C. Trazadores Cúbicos Naturales (Splines por tramos)</h3>';
+        for (var s = 0; s < splines.length; s++) {
+            var sp = splines[s];
+            var ref = '(t - ' + sp.t0.toFixed(2) + ')';
+            html += '<div class="formula"><b>S_' + s + '(t)</b> en [' + sp.t0.toFixed(2) + ', ' + sp.t1.toFixed(2) + ']: ' +
+                sp.a.toFixed(4) +
+                (sp.b >= 0 ? ' + ' : ' - ') + Math.abs(sp.b).toFixed(4) + ref +
+                (sp.c >= 0 ? ' + ' : ' - ') + Math.abs(sp.c).toFixed(4) + ref + '^2' +
+                (sp.d >= 0 ? ' + ' : ' - ') + Math.abs(sp.d).toFixed(4) + ref + '^3' +
+                '</div>';
+        }
+
+        // D. Predicción Cinemática y Ángulo del Servomotor
+        html += '<h3>D. Extrapolación Cinemática y Ángulo del Servomotor (t = ' + tUltimo.toFixed(2) + ' s &rarr; ' + tPred.toFixed(2) + ' s)</h3>';
+        html += '<ul>';
+        html += '<li>Velocidad instantánea estimada v(' + tUltimo.toFixed(2) + '): <b>' + vUltimo.toFixed(4) + ' cm/s</b></li>';
+        html += '<li>Aceleración instantánea estimada a(' + tUltimo.toFixed(2) + '): <b>' + aUltimo.toFixed(4) + ' cm/s²</b></li>';
+        html += '<li>Posición futura extrapolada x_pred(' + tPred.toFixed(2) + '): <b>' + xPred.toFixed(4) + ' cm</b></li>';
+        html += '<li>Ángulo de consigna del servomotor (&theta;): <b>' + thetaDeg.toFixed(2) + '°</b></li>';
+        html += '</ul>';
+
+        // E. Raíces de P(t) = 0
+        if (raices.length > 0) {
+            html += '<p><b>Raíces reales de P(t) = 0 en el rango graficado:</b> ' +
+                raices.map(function(r) { return 't = ' + r.toFixed(5); }).join(', ') + '</p>';
+        } else {
+            html += '<p><b>Raíces reales de P(t) = 0:</b> No se detectaron cruces por cero dentro del rango cercano a los datos.</p>';
+        }
+
+        html += '</div>';
+        document.getElementById('salida_interpolacion').innerHTML = html;
+
+        // Graficar
+        redibujarGraficaInterp();
+    }
+
+    function redibujarGraficaInterp() {
+        if (!datosInterp.calculado) return;
+        var canvas = document.getElementById('canvas_interp');
+        var t = datosInterp.t;
+        var x = datosInterp.x;
+
+        var verNewton = document.getElementById('ver_newton').checked;
+        var verSpline = document.getElementById('ver_spline').checked;
+        var verPuntos = document.getElementById('ver_puntos').checked;
+        var verPred = document.getElementById('ver_pred').checked;
+        var verRaices = document.getElementById('ver_raices_interp').checked;
+
+        var tMin = t[0];
+        var tMax = t[t.length - 1];
+        if (verPred && datosInterp.prediccion.t_pred > tMax) {
+            tMax = datosInterp.prediccion.t_pred;
+        }
+        var padT = (tMax - tMin) * 0.15;
+        if (padT < 0.5) padT = 0.5;
+        var xMinVista = tMin - padT;
+        var xMaxVista = tMax + padT;
+
+        // Muestrear curvas para definir límites verticales automáticos
+        var muestrasNewton = [];
+        var muestrasSpline = [];
+        var pasos = 220;
+        var yMin = x[0], yMax = x[0];
+
+        for (var i = 0; i < x.length; i++) {
+            if (x[i] < yMin) yMin = x[i];
+            if (x[i] > yMax) yMax = x[i];
+        }
+        if (verPred) {
+            if (datosInterp.prediccion.x_pred < yMin) yMin = datosInterp.prediccion.x_pred;
+            if (datosInterp.prediccion.x_pred > yMax) yMax = datosInterp.prediccion.x_pred;
+        }
+
+        for (var k = 0; k <= pasos; k++) {
+            var tv = xMinVista + (xMaxVista - xMinVista) * (k / pasos);
+            var yN = evaluarPolinomioStd(tv, datosInterp.stdCoefs);
+            muestrasNewton.push({ x: tv, y: yN });
+            if (verNewton && isFinite(yN)) {
+                if (yN < yMin) yMin = yN;
+                if (yN > yMax) yMax = yN;
+            }
+            if (tv >= t[0] && tv <= t[t.length - 1]) {
+                var yS = evaluarSpline(tv, datosInterp.splines);
+                muestrasSpline.push({ x: tv, y: yS });
+                if (verSpline && isFinite(yS)) {
+                    if (yS < yMin) yMin = yS;
+                    if (yS > yMax) yMax = yS;
+                }
+            }
+        }
+
+        var padY = (yMax - yMin) * 0.15;
+        if (padY < 1) padY = 1;
+        yMin -= padY;
+        yMax += padY;
+
+        var ctx = prepararCanvasPlano(canvas, xMinVista, xMaxVista, yMin, yMax, 'Tiempo t (s)', 'Posición x (cm)');
+
+        if (verNewton) {
+            dibujarCurva(ctx, canvas, muestrasNewton, xMinVista, xMaxVista, yMin, yMax, '#1565c0', 2);
+        }
+        if (verSpline) {
+            dibujarCurva(ctx, canvas, muestrasSpline, xMinVista, xMaxVista, yMin, yMax, '#2e7d32', 2.5);
+        }
+        if (verPuntos) {
+            for (var p = 0; p < t.length; p++) {
+                dibujarPunto(ctx, canvas, t[p], x[p], xMinVista, xMaxVista, yMin, yMax, '#111111', 5, '(' + t[p].toFixed(1) + ', ' + x[p].toFixed(1) + ')');
+            }
+        }
+        if (verPred) {
+            dibujarPunto(ctx, canvas, datosInterp.prediccion.t_pred, datosInterp.prediccion.x_pred, xMinVista, xMaxVista, yMin, yMax, '#e65100', 6, 'Pred');
+        }
+        if (verRaices) {
+            for (var r = 0; r < datosInterp.raicesNewton.length; r++) {
+                var rr = datosInterp.raicesNewton[r];
+                if (rr >= xMinVista && rr <= xMaxVista) {
+                    dibujarPunto(ctx, canvas, rr, 0, xMinVista, xMaxVista, yMin, yMax, '#c62828', 5, 'r=' + rr.toFixed(2));
+                }
+            }
+        }
+    }
+
+    // =========================================================================
+    // MÉTODOS NUMÉRICOS: PARSEADOR DE ECUACIONES Y CÁLCULO DE RAÍCES
+    // =========================================================================
+    function construirFuncionDesdeTexto(exprTexto) {
+        // Normalizar sintaxis humana a JavaScript
+        var s = exprTexto.trim();
+        // Permitir tanto x como t como variable y manejar potencias negativas o signo inicial (-t^2)
+        s = s.replace(/\^/g, '**');
+        s = s.replace(/^\s*-/, '0-');
+        s = s.replace(/\(\s*-/g, '(0-');
+        s = s.replace(/\*\*\s*-\s*([a-zA-Z0-9_.]+)/g, '**(-$1)');
+        // Multiplicación implícita: 2t -> 2*t, 3(t+1) -> 3*(t+1), )t -> )*t
+        s = s.replace(/(\d)([a-zA-Z(])/g, '$1*$2');
+        s = s.replace(/\)(\d|[a-zA-Z(])/g, ')*$1');
+
+        // Reemplazar funciones matemáticas comunes por Math.xxx
+        s = s.replace(/\bln\b/g, 'log');
+        var funcs = ['sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'sqrt', 'abs', 'exp', 'log'];
+        for (var i = 0; i < funcs.length; i++) {
+            var re = new RegExp('\\b' + funcs[i] + '\\b', 'g');
+            s = s.replace(re, 'Math.' + funcs[i]);
+        }
+        s = s.replace(/\bpi\b/gi, 'Math.PI');
+
+        // Crear función evaluable con x = t
+        var fnEvaluadora = new Function('t', 'var x = t; return ' + s + ';');
+        // Prueba rápida para detectar errores de sintaxis
+        fnEvaluadora(1);
+        return fnEvaluadora;
+    }
+
+    // Derivada numérica centrada: f'(t) = [f(t+h) - f(t-h)] / (2h)
+    function derivadaNumerica(f, t) {
+        var h = 1e-5;
+        return (f(t + h) - f(t - h)) / (2 * h);
+    }
+
+    // Barrido automático en un intervalo para detectar TODAS las raíces reales
+    function buscarTodasLasRaices(f, tMin, tMax) {
+        var raices = [];
+        var divisiones = 400;
+        var paso = (tMax - tMin) / divisiones;
+
+        var tAnt = tMin;
+        var fAnt = f(tAnt);
+
+        for (var i = 1; i <= divisiones; i++) {
+            var tAct = tMin + i * paso;
+            var fAct = f(tAct);
+
+            if (!isFinite(fAnt) || !isFinite(fAct)) {
+                tAnt = tAct;
+                fAnt = fAct;
+                continue;
+            }
+
+            // Raíz exacta en el punto
+            if (Math.abs(fAct) < 1e-9) {
+                agregarRaizUnica(raices, tAct);
+            } else if (fAnt * fAct < 0) {
+                // Cambio de signo detectado -> refinar con bisección rápida
+                var a = tAnt, b = tAct, fa = fAnt;
+                for (var iter = 0; iter < 40; iter++) {
+                    var mid = (a + b) / 2;
+                    var fmid = f(mid);
+                    if (Math.abs(fmid) < 1e-10 || (b - a) < 1e-9) {
+                        a = mid; b = mid; break;
+                    }
+                    if (fa * fmid < 0) {
+                        b = mid;
+                    } else {
+                        a = mid; fa = fmid;
+                    }
+                }
+                agregarRaizUnica(raices, (a + b) / 2);
+            }
+            tAnt = tAct;
+            fAnt = fAct;
+        }
+        return raices;
+    }
+
+    function agregarRaizUnica(lista, valor) {
+        for (var i = 0; i < lista.length; i++) {
+            if (Math.abs(lista[i] - valor) < 1e-3) return;
+        }
+        lista.push(valor);
+    }
+
+    function procesarRaices() {
+        var radios = document.getElementsByName('modo_raiz');
+        var modo = 'ecuacion';
+        for (var i = 0; i < radios.length; i++) {
+            if (radios[i].checked) modo = radios[i].value;
+        }
+
+        var f = null;
+        var df = null;
+        var descripcionFn = '';
+
+        try {
+            if (modo === 'ecuacion') {
+                var txt = document.getElementById('input_ecuacion').value;
+                f = construirFuncionDesdeTexto(txt);
+                df = function(val) { return derivadaNumerica(f, val); };
+                descripcionFn = 'f(t) = ' + txt;
+            } else if (modo === 'coeficientes') {
+                var raw = document.getElementById('input_coeficientes').value.trim();
+                var partes = raw.split(/[,;\s]+/);
+                var coefsMayorAMenor = [];
+                for (var c = 0; c < partes.length; c++) {
+                    if (partes[c] === '') continue;
+                    var num = parseFloat(partes[c]);
+                    if (isNaN(num)) throw new Error("Coeficiente inválido: " + partes[c]);
+                    coefsMayorAMenor.push(num);
+                }
+                if (coefsMayorAMenor.length < 2) {
+                    alert("Ingrese al menos 2 coeficientes (grado 1 o superior).");
+                    return;
+                }
+                // Invertir para usar formato estándar c[0] + c[1]*t + ...
+                var std = coefsMayorAMenor.slice().reverse();
+                var dStd = derivarPolinomioStd(std);
+                f = function(val) { return evaluarPolinomioStd(val, std); };
+                df = function(val) { return evaluarPolinomioStd(val, dStd); };
+                descripcionFn = 'P(t) = ' + textoPolinomioStd(std);
+            } else {
+                if (!datosInterp.calculado) {
+                    alert("Primero debe calcular la interpolación en la Pestaña 1.");
+                    return;
+                }
+                var xMeta = parseFloat(document.getElementById('x_meta_raiz').value) || 0;
+                var stdBase = datosInterp.stdCoefs.slice();
+                stdBase[0] = stdBase[0] - xMeta;
+                var dStdBase = derivarPolinomioStd(stdBase);
+                f = function(val) { return evaluarPolinomioStd(val, stdBase); };
+                df = function(val) { return evaluarPolinomioStd(val, dStdBase); };
+                descripcionFn = 'f(t) = P(t) - ' + xMeta + ' = ' + textoPolinomioStd(stdBase);
+            }
+        } catch (err) {
+            alert("Error en la expresión o coeficientes ingresados: " + err.message);
+            return;
+        }
+
+        var metodo = document.getElementById('metodo_raiz').value;
+        var tol = parseFloat(document.getElementById('raiz_tol').value) || 0.0001;
+        var maxIter = parseInt(document.getElementById('raiz_max_iter').value, 10) || 30;
+        var rMin = parseFloat(document.getElementById('rango_min').value);
+        var rMax = parseFloat(document.getElementById('rango_max').value);
+        if (isNaN(rMin) || isNaN(rMax) || rMin >= rMax) {
+            rMin = -5; rMax = 5;
+        }
+
+        // 1. Ejecutar método paso a paso
+        var html = '<div class="caja-resultado">';
+        html += '<h3>Función evaluada:</h3><div class="formula">' + descripcionFn + ' = 0</div>';
+
+        var raizMetodo = null;
+
+        if (metodo === 'newton') {
+            var tk = parseFloat(document.getElementById('raiz_t0').value);
+            if (isNaN(tk)) tk = 1;
+
+            html += '<h3>Tabla de Iteraciones - Método de Newton-Raphson</h3>';
+            html += '<table><thead><tr><th>k</th><th>t_k</th><th>f(t_k)</th><th>f\'(t_k)</th><th>t_{k+1}</th><th>Error |t_{k+1} - t_k|</th></tr></thead><tbody>';
+
+            var convergio = false;
+            for (var k = 0; k < maxIter; k++) {
+                var fk = f(tk);
+                var dfk = df(tk);
+
+                if (Math.abs(dfk) < 1e-10) {
+                    html += '<tr><td colspan="6">Se detuvo en iteración ' + k + ': derivada cercana a cero (f\'(t) &approx; 0). Pruebe otro valor inicial t₀ o use Bisección.</td></tr>';
+                    break;
+                }
+
+                var tSig = tk - fk / dfk;
+                var errVal = Math.abs(tSig - tk);
+
+                html += '<tr><td>' + k + '</td><td>' + tk.toFixed(6) + '</td><td>' + fk.toFixed(6) + '</td><td>' + dfk.toFixed(6) + '</td><td>' + tSig.toFixed(6) + '</td><td>' + errVal.toFixed(6) + '</td></tr>';
+
+                tk = tSig;
+                if (errVal < tol || Math.abs(f(tk)) < 1e-12) {
+                    convergio = true;
+                    raizMetodo = tk;
+                    break;
+                }
+            }
+            html += '</tbody></table>';
+            if (convergio) {
+                html += '<p><b>Convergencia lograda (Newton-Raphson):</b> Raíz aproximada <b>t &approx; ' + raizMetodo.toFixed(6) + '</b> (f(t) = ' + f(raizMetodo).toExponential(2) + ')</p>';
+            } else {
+                html += '<p><b>Aviso:</b> No convergió dentro del límite de iteraciones desde t₀. Pruebe otro valor inicial o revise la gráfica.</p>';
+            }
+
+        } else {
+            // Método de Bisección
+            var a = parseFloat(document.getElementById('raiz_a').value);
+            var b = parseFloat(document.getElementById('raiz_b').value);
+            var fa = f(a);
+            var fb = f(b);
+
+            html += '<h3>Tabla de Iteraciones - Método de Bisección</h3>';
+            if (fa * fb > 0) {
+                html += '<p style="color:#b71c1c;"><b>Error de condición inicial:</b> f(' + a + ') = ' + fa.toFixed(4) + ' y f(' + b + ') = ' + fb.toFixed(4) + ' tienen el mismo signo. Elija un intervalo [a, b] donde la curva cruce el eje cero.</p>';
+            } else {
+                html += '<table><thead><tr><th>k</th><th>a</th><th>b</th><th>c = (a+b)/2</th><th>f(c)</th><th>Error |b-a|/2</th></tr></thead><tbody>';
+                for (var kb = 0; kb < maxIter; kb++) {
+                    var cMid = (a + b) / 2;
+                    var fc = f(cMid);
+                    var errB = Math.abs(b - a) / 2;
+
+                    html += '<tr><td>' + kb + '</td><td>' + a.toFixed(6) + '</td><td>' + b.toFixed(6) + '</td><td>' + cMid.toFixed(6) + '</td><td>' + fc.toFixed(6) + '</td><td>' + errB.toFixed(6) + '</td></tr>';
+
+                    raizMetodo = cMid;
+                    if (Math.abs(fc) < 1e-12 || errB < tol) {
+                        break;
+                    }
+                    if (fa * fc < 0) {
+                        b = cMid;
+                        fb = fc;
+                    } else {
+                        a = cMid;
+                        fa = fc;
+                    }
+                }
+                html += '</tbody></table>';
+                html += '<p><b>Resultado (Bisección):</b> Raíz aproximada <b>t &approx; ' + raizMetodo.toFixed(6) + '</b></p>';
+            }
+        }
+
+        // 2. Barrido global en [rMin, rMax] para listar todas las raíces reales visibles
+        var todasRaices = buscarTodasLasRaices(f, rMin, rMax);
+        if (raizMetodo !== null && raizMetodo >= rMin && raizMetodo <= rMax && Math.abs(f(raizMetodo)) < 1e-2) {
+            agregarRaizUnica(todasRaices, raizMetodo);
+        }
+        todasRaices.sort(function(x1, x2) { return x1 - x2; });
+
+        html += '<h3>Resumen de todas las raíces reales detectadas en [' + rMin + ', ' + rMax + ']:</h3>';
+        if (todasRaices.length > 0) {
+            html += '<p><b>Raíces:</b> ' + todasRaices.map(function(rv, idx) {
+                return 'r' + (idx + 1) + ' = ' + rv.toFixed(5);
+            }).join(' &nbsp;|&nbsp; ') + '</p>';
+        } else {
+            html += '<p>No se encontraron raíces reales en el intervalo [' + rMin + ', ' + rMax + ']. Amplíe el rango de búsqueda si espera raíces fuera de esta zona.</p>';
+        }
+
+        html += '</div>';
+        document.getElementById('salida_raices').innerHTML = html;
+
+        // 3. Dibujar gráfica de f(t) y raíces
+        graficarFuncionRaices(f, rMin, rMax, todasRaices);
+    }
+
+    function graficarFuncionRaices(f, xMin, xMax, raices) {
+        var canvas = document.getElementById('canvas_raices');
+        var pasos = 260;
+        var puntos = [];
+        var yMin = Infinity, yMax = -Infinity;
+
+        for (var i = 0; i <= pasos; i++) {
+            var tv = xMin + (xMax - xMin) * (i / pasos);
+            var yv = f(tv);
+            if (isFinite(yv) && Math.abs(yv) < 1e6) {
+                puntos.push({ x: tv, y: yv });
+                if (yv < yMin) yMin = yv;
+                if (yv > yMax) yMax = yv;
+            }
+        }
+
+        if (!isFinite(yMin) || !isFinite(yMax)) {
+            yMin = -10; yMax = 10;
+        }
+        // Asegurar que el eje y = 0 siempre sea visible para ver las raíces
+        if (yMin > 0) yMin = -1;
+        if (yMax < 0) yMax = 1;
+        var padY = (yMax - yMin) * 0.12;
+        if (padY < 0.5) padY = 0.5;
+        yMin -= padY;
+        yMax += padY;
+
+        var ctx = prepararCanvasPlano(canvas, xMin, xMax, yMin, yMax, 'Variable t', 'f(t)');
+        dibujarCurva(ctx, canvas, puntos, xMin, xMax, yMin, yMax, '#1565c0', 2.2);
+
+        for (var r = 0; r < raices.length; r++) {
+            dibujarPunto(ctx, canvas, raices[r], 0, xMin, xMax, yMin, yMax, '#c62828', 6, 't=' + raices[r].toFixed(3));
+        }
+    }
+
+    // =========================================================================
+    // MOTOR GRÁFICO SIMPLE EN HTML5 <CANVAS> (SIN LIBRERÍAS)
+    // =========================================================================
+    var MARGEN_IZQ = 55;
+    var MARGEN_DER = 25;
+    var MARGEN_SUP = 20;
+    var MARGEN_INF = 40;
+
+    function mapearX(val, xMin, xMax, ancho) {
+        return MARGEN_IZQ + ((val - xMin) / (xMax - xMin)) * (ancho - MARGEN_IZQ - MARGEN_DER);
+    }
+
+    function mapearY(val, yMin, yMax, alto) {
+        return (alto - MARGEN_INF) - ((val - yMin) / (yMax - yMin)) * (alto - MARGEN_SUP - MARGEN_INF);
+    }
+
+    function prepararCanvasPlano(canvas, xMin, xMax, yMin, yMax, etiquetaX, etiquetaY) {
+        var ctx = canvas.getContext('2d');
+        var W = canvas.width;
+        var H = canvas.height;
+
+        // Fondo blanco
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, W, H);
+
+        // Cuadrícula ligera (8x6 divisiones)
+        ctx.strokeStyle = '#e6e6e6';
+        ctx.lineWidth = 1;
+        ctx.font = '11px Arial';
+        ctx.fillStyle = '#555555';
+
+        var divX = 8;
+        for (var i = 0; i <= divX; i++) {
+            var vx = xMin + (xMax - xMin) * (i / divX);
+            var px = mapearX(vx, xMin, xMax, W);
+            ctx.beginPath();
+            ctx.moveTo(px, MARGEN_SUP);
+            ctx.lineTo(px, H - MARGEN_INF);
+            ctx.stroke();
+
+            ctx.textAlign = 'center';
+            ctx.fillText(vx.toFixed(2), px, H - MARGEN_INF + 15);
+        }
+
+        var divY = 6;
+        for (var j = 0; j <= divY; j++) {
+            var vy = yMin + (yMax - yMin) * (j / divY);
+            var py = mapearY(vy, yMin, yMax, H);
+            ctx.beginPath();
+            ctx.moveTo(MARGEN_IZQ, py);
+            ctx.lineTo(W - MARGEN_DER, py);
+            ctx.stroke();
+
+            ctx.textAlign = 'right';
+            ctx.fillText(vy.toFixed(1), MARGEN_IZQ - 6, py + 4);
+        }
+
+        // Marco del gráfico
+        ctx.strokeStyle = '#888888';
+        ctx.strokeRect(MARGEN_IZQ, MARGEN_SUP, W - MARGEN_IZQ - MARGEN_DER, H - MARGEN_SUP - MARGEN_INF);
+
+        // Ejes principales x = 0 y y = 0 (si caen dentro de la vista)
+        ctx.strokeStyle = '#444444';
+        ctx.lineWidth = 1.4;
+        if (yMin <= 0 && yMax >= 0) {
+            var py0 = mapearY(0, yMin, yMax, H);
+            ctx.beginPath();
+            ctx.moveTo(MARGEN_IZQ, py0);
+            ctx.lineTo(W - MARGEN_DER, py0);
+            ctx.stroke();
+        }
+        if (xMin <= 0 && xMax >= 0) {
+            var px0 = mapearX(0, xMin, xMax, W);
+            ctx.beginPath();
+            ctx.moveTo(px0, MARGEN_SUP);
+            ctx.lineTo(px0, H - MARGEN_INF);
+            ctx.stroke();
+        }
+
+        // Etiquetas de ejes
+        ctx.fillStyle = '#222222';
+        ctx.font = 'bold 12px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText(etiquetaX, (MARGEN_IZQ + W - MARGEN_DER) / 2, H - 6);
+
+        ctx.save();
+        ctx.translate(15, (MARGEN_SUP + H - MARGEN_INF) / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillText(etiquetaY, 0, 0);
+        ctx.restore();
+
+        return ctx;
+    }
+
+    function dibujarCurva(ctx, canvas, listaPuntos, xMin, xMax, yMin, yMax, color, grosor) {
+        if (listaPuntos.length < 2) return;
+        ctx.save();
+        // Recortar al área interior del plano para no salirse de los bordes
+        ctx.beginPath();
+        ctx.rect(MARGEN_IZQ, MARGEN_SUP, canvas.width - MARGEN_IZQ - MARGEN_DER, canvas.height - MARGEN_SUP - MARGEN_INF);
+        ctx.clip();
+
+        ctx.strokeStyle = color;
+        ctx.lineWidth = grosor;
+        ctx.beginPath();
+        for (var i = 0; i < listaPuntos.length; i++) {
+            var px = mapearX(listaPuntos[i].x, xMin, xMax, canvas.width);
+            var py = mapearY(listaPuntos[i].y, yMin, yMax, canvas.height);
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    function dibujarPunto(ctx, canvas, vx, vy, xMin, xMax, yMin, yMax, color, radio, texto) {
+        var px = mapearX(vx, xMin, xMax, canvas.width);
+        var py = mapearY(vy, yMin, yMax, canvas.height);
+
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(px, py, radio, 0, 2 * Math.PI);
+        ctx.fill();
+
+        if (texto) {
+            ctx.font = 'bold 11px Arial';
+            ctx.fillStyle = color;
+            ctx.textAlign = 'left';
+            ctx.fillText(texto, px + 7, py - 6);
+        }
+    }
+
+    // =========================================================================
+    // PESTAÑA 3: CONEXIÓN AL ESP32 VÍA WEB SERIAL API + SIMULADOR
+    // =========================================================================
+    async function conectarESP32() {
+        if (!('serial' in navigator)) {
+            alert("Tu navegador no soporta Web Serial API. Usa Google Chrome o Microsoft Edge desde HTTPS (GitHub Pages) o localhost.");
+            return;
+        }
+        try {
+            var baudios = parseInt(document.getElementById('baud_rate').value, 10) || 115200;
+            puertoSerial = await navigator.serial.requestPort();
+            await puertoSerial.open({ baudRate: baudios });
+
+            leyendoSerial = true;
+            tiempoInicioSensor = Date.now();
+            document.getElementById('estado_serial').innerHTML = 'Estado: Conectado al ESP32 (' + baudios + ' baudios)';
+            document.getElementById('btn_conectar_serial').disabled = true;
+            document.getElementById('btn_desconectar_serial').disabled = false;
+
+            leerFlujoSerial();
+        } catch (err) {
+            alert("No se pudo abrir el puerto serial: " + err.message);
+        }
+    }
+
+    async function leerFlujoSerial() {
+        var decodificador = new TextDecoderStream();
+        var promesaCierre = puertoSerial.readable.pipeTo(decodificador.writable).catch(function() {});
+        lectorSerial = decodificador.readable.getReader();
+        var buffer = '';
+
+        try {
+            while (leyendoSerial) {
+                var resultado = await lectorSerial.read();
+                if (resultado.done) break;
+                buffer += resultado.value;
+
+                var lineas = buffer.split(/\r?\n/);
+                buffer = lineas.pop(); // Guardar fragmento incompleto
+
+                for (var i = 0; i < lineas.length; i++) {
+                    procesarLineaSensor(lineas[i]);
+                }
+            }
+        } catch (e) {
+            console.log("Lectura serial finalizada:", e);
+        } finally {
+            lectorSerial.releaseLock();
+        }
+    }
+
+    async function desconectarESP32() {
+        leyendoSerial = false;
+        try {
+            if (lectorSerial) await lectorSerial.cancel();
+            if (puertoSerial) await puertoSerial.close();
+        } catch (e) {
+            console.log(e);
+        }
+        document.getElementById('estado_serial').innerHTML = 'Estado: Desconectado';
+        document.getElementById('btn_conectar_serial').disabled = false;
+        document.getElementById('btn_desconectar_serial').disabled = true;
+    }
+
+    function procesarLineaSensor(lineaTexto) {
+        var limpia = lineaTexto.trim();
+        if (limpia === '') return;
+
+        var partes = limpia.split(/[,;\t\s]+/);
+        var tVal, xVal;
+
+        if (partes.length >= 2 && !isNaN(parseFloat(partes[0])) && !isNaN(parseFloat(partes[1]))) {
+            tVal = parseFloat(partes[0]);
+            xVal = parseFloat(partes[1]);
+        } else if (partes.length === 1 && !isNaN(parseFloat(partes[0]))) {
+            // Si el ESP32 solo envía distancia, calcular tiempo transcurrido en segundos
+            tVal = (Date.now() - tiempoInicioSensor) / 1000.0;
+            xVal = parseFloat(partes[0]);
+        } else {
+            return;
+        }
+
+        registrarDatoSensor(tVal, xVal);
+    }
+
+    function registrarDatoSensor(tVal, xVal) {
+        datosSensor.push({ t: tVal, x: xVal, v: 0, a: 0 });
+        // Mantener últimas 120 lecturas en memoria para fluidez
+        if (datosSensor.length > 120) datosSensor.shift();
+
+        var n = datosSensor.length;
+        if (n >= 3) {
+            var p0 = datosSensor[n - 3];
+            var p1 = datosSensor[n - 2];
+            var p2 = datosSensor[n - 1];
+
+            if (p1.t > p0.t && p2.t > p1.t) {
+                var t3 = [p0.t, p1.t, p2.t];
+                var x3 = [p0.x, p1.x, p2.x];
+                var resN = calcularTablaNewton(t3, x3);
+                var stdC = expandirPolinomioNewton(t3, resN.coefs);
+                var velC = derivarPolinomioStd(stdC);
+                var accC = derivarPolinomioStd(velC);
+
+                var vInst = evaluarPolinomioStd(p2.t, velC);
+                var aInst = evaluarPolinomioStd(p2.t, accC);
+
+                p2.v = vInst;
+                p2.a = aInst;
+
+                // Completar las 2 primeras muestras cuando se forma el primer polinomio P2(t)
+                if (n === 3) {
+                    p0.v = evaluarPolinomioStd(p0.t, velC);
+                    p0.a = aInst;
+                    p1.v = evaluarPolinomioStd(p1.t, velC);
+                    p1.a = aInst;
+                }
+            }
+        } else if (n === 2) {
+            var dt = datosSensor[1].t - datosSensor[0].t;
+            if (dt > 0) {
+                var vLineal = (datosSensor[1].x - datosSensor[0].x) / dt;
+                datosSensor[0].v = vLineal;
+                datosSensor[1].v = vLineal;
+            }
+        }
+
+        var ult = datosSensor[datosSensor.length - 1];
+        var areaLog = document.getElementById('log_serial');
+        areaLog.value += 't=' + ult.t.toFixed(3) + 's | x=' + ult.x.toFixed(2) + 'cm | v=' + ult.v.toFixed(2) + 'cm/s | a=' + ult.a.toFixed(2) + 'cm/s²\n';
+        areaLog.scrollTop = areaLog.scrollHeight;
+
+        graficarSensorEnVivo();
+    }
+
+    function graficarSensorEnVivo() {
+        var canvasPos = document.getElementById('canvas_sensor');
+        var canvasVel = document.getElementById('canvas_sensor_vel');
+        var canvasAcc = document.getElementById('canvas_sensor_acc');
+
+        if (datosSensor.length < 2) {
+            prepararCanvasPlano(canvasPos, 0, 5, 0, 50, 'Tiempo t (s)', 'Posición x (cm)');
+            prepararCanvasPlano(canvasVel, 0, 5, -20, 20, 'Tiempo t (s)', 'Velocidad v (cm/s)');
+            prepararCanvasPlano(canvasAcc, 0, 5, -50, 50, 'Tiempo t (s)', 'Aceleración a (cm/s²)');
+            document.getElementById('val_pos_vivo').innerHTML = 'Actual: -- cm';
+            document.getElementById('val_vel_vivo').innerHTML = 'Actual: -- cm/s';
+            document.getElementById('val_acc_vivo').innerHTML = 'Actual: -- cm/s²';
+            return;
+        }
+
+        var tMin = datosSensor[0].t;
+        var tMax = datosSensor[datosSensor.length - 1].t;
+        if (tMax <= tMin) tMax = tMin + 1;
+
+        var ptsPos = [], ptsVel = [], ptsAcc = [];
+        var xMin = datosSensor[0].x, xMax = datosSensor[0].x;
+        var vMin = datosSensor[0].v, vMax = datosSensor[0].v;
+        var aMin = datosSensor[0].a, aMax = datosSensor[0].a;
+
+        for (var i = 0; i < datosSensor.length; i++) {
+            var d = datosSensor[i];
+            ptsPos.push({ x: d.t, y: d.x });
+            ptsVel.push({ x: d.t, y: d.v });
+            ptsAcc.push({ x: d.t, y: d.a });
+
+            if (d.x < xMin) xMin = d.x;
+            if (d.x > xMax) xMax = d.x;
+            if (d.v < vMin) vMin = d.v;
+            if (d.v > vMax) vMax = d.v;
+            if (d.a < aMin) aMin = d.a;
+            if (d.a > aMax) aMax = d.a;
+        }
+
+        var ult = datosSensor[datosSensor.length - 1];
+
+        // 1. Gráfica de Posición x(t)
+        var padX = Math.max((xMax - xMin) * 0.2, 2);
+        var ctxPos = prepararCanvasPlano(canvasPos, tMin, tMax, xMin - padX, xMax + padX, 'Tiempo t (s)', 'Posición x (cm)');
+        dibujarCurva(ctxPos, canvasPos, ptsPos, tMin, tMax, xMin - padX, xMax + padX, '#7B0014', 2);
+        dibujarPunto(ctxPos, canvasPos, ult.t, ult.x, tMin, tMax, xMin - padX, xMax + padX, '#111111', 4, ult.x.toFixed(1) + ' cm');
+
+        // 2. Gráfica de Velocidad v(t)
+        if (vMin > 0) vMin = -2;
+        if (vMax < 0) vMax = 2;
+        var padV = Math.max((vMax - vMin) * 0.2, 4);
+        var ctxVel = prepararCanvasPlano(canvasVel, tMin, tMax, vMin - padV, vMax + padV, 'Tiempo t (s)', 'Velocidad v (cm/s)');
+        dibujarCurva(ctxVel, canvasVel, ptsVel, tMin, tMax, vMin - padV, vMax + padV, '#1565c0', 2);
+        dibujarPunto(ctxVel, canvasVel, ult.t, ult.v, tMin, tMax, vMin - padV, vMax + padV, '#1565c0', 4, ult.v.toFixed(1) + ' cm/s');
+
+        // 3. Gráfica de Aceleración a(t)
+        if (aMin > 0) aMin = -5;
+        if (aMax < 0) aMax = 5;
+        var padA = Math.max((aMax - aMin) * 0.2, 8);
+        var ctxAcc = prepararCanvasPlano(canvasAcc, tMin, tMax, aMin - padA, aMax + padA, 'Tiempo t (s)', 'Aceleración a (cm/s²)');
+        dibujarCurva(ctxAcc, canvasAcc, ptsAcc, tMin, tMax, aMin - padA, aMax + padA, '#2e7d32', 2);
+        dibujarPunto(ctxAcc, canvasAcc, ult.t, ult.a, tMin, tMax, aMin - padA, aMax + padA, '#2e7d32', 4, ult.a.toFixed(1) + ' cm/s²');
+
+        // Actualizar indicadores numéricos en vivo
+        document.getElementById('val_pos_vivo').innerHTML = 'Actual: ' + ult.x.toFixed(2) + ' cm';
+        document.getElementById('val_vel_vivo').innerHTML = 'Actual: ' + ult.v.toFixed(2) + ' cm/s';
+        document.getElementById('val_acc_vivo').innerHTML = 'Actual: ' + ult.a.toFixed(2) + ' cm/s²';
+    }
+
+    // Simulador de sensor ultrasónico en riel (para pruebas sin hardware conectado)
+    function alternarSimulacionSensor() {
+        var btn = document.getElementById('btn_simular');
+        if (intervaloSimulacion !== null) {
+            clearInterval(intervaloSimulacion);
+            intervaloSimulacion = null;
+            btn.innerHTML = 'Simular sensor (prueba sin ESP32)';
+            document.getElementById('estado_serial').innerHTML = 'Estado: Simulación detenida (' + datosSensor.length + ' muestras)';
+            return;
+        }
+
+        tiempoInicioSensor = Date.now();
+        btn.innerHTML = 'Detener simulación';
+        document.getElementById('estado_serial').innerHTML = 'Estado: Simulando móvil sobre riel (HC-SR04)...';
+
+        var tSim = (datosSensor.length > 0) ? datosSensor[datosSensor.length - 1].t + 0.1 : 0;
+        intervaloSimulacion = setInterval(function() {
+            // Trayectoria realista oscilatoria sobre riel de 50 cm + pequeño ruido del ultrasónico
+            var xReal = 25 + 18 * Math.sin(0.9 * tSim) + (Math.random() - 0.5) * 0.5;
+            registrarDatoSensor(tSim, xReal);
+            tSim += 0.1;
+        }, 120);
+    }
+
+    function enviarSensorAInterpolacion() {
+        var nFifo = parseInt(document.getElementById('fifo_n').value, 10) || 5;
+        if (datosSensor.length < 2) {
+            alert("No hay suficientes datos capturados del sensor.");
+            return;
+        }
+
+        var inicio = Math.max(0, datosSensor.length - nFifo);
+        var ventana = datosSensor.slice(inicio);
+
+        document.getElementById('cuerpo_tabla_puntos').innerHTML = '';
+        for (var i = 0; i < ventana.length; i++) {
+            agregarFilaPunto(ventana[i].t.toFixed(3), ventana[i].x.toFixed(3));
+        }
+
+        // Cambiar automáticamente a Pestaña 1 y calcular
+        var primerBoton = document.getElementsByClassName('btn-pestana')[0];
+        cambiarPestana('tab-interpolacion', primerBoton);
+        procesarInterpolacion();
+    }
+
+    function descargarCSVSensor() {
+        if (datosSensor.length === 0) {
+            alert("No hay datos del sensor para exportar.");
+            return;
+        }
+        var contenido = "tiempo_s,posicion_cm,velocidad_cm_s,aceleracion_cm_s2\n";
+        for (var i = 0; i < datosSensor.length; i++) {
+            contenido += datosSensor[i].t.toFixed(4) + "," +
+                         datosSensor[i].x.toFixed(4) + "," +
+                         datosSensor[i].v.toFixed(4) + "," +
+                         datosSensor[i].a.toFixed(4) + "\n";
+        }
+        var blob = new Blob([contenido], { type: 'text/csv;charset=utf-8;' });
+        var enlace = document.createElement('a');
+        enlace.href = URL.createObjectURL(blob);
+        enlace.download = 'lecturas_sensor_esp32.csv';
+        enlace.click();
+    }
+
+    function limpiarDatosSensor() {
+        datosSensor = [];
+        document.getElementById('log_serial').value = '';
+        graficarSensorEnVivo();
+    }
+
+    // =========================================================================
+    // INICIALIZACIÓN AL CARGAR LA PÁGINA
+    // =========================================================================
+    window.onload = function() {
+        cargarEjemplo3Puntos();
+        procesarInterpolacion();
+        procesarRaices();
+        graficarSensorEnVivo();
+    };
+</script>
+
+</body>
+</html>
